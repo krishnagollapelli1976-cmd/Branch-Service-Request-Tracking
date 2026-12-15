@@ -1,0 +1,6 @@
+# Local-only and generated files
+.sfdx/
+.sf/
+.localdevserver/
+node_modules/
+*.log

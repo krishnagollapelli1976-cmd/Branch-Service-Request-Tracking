@@ -1,0 +1,18 @@
+# Salesforce / Node tooling
+.sf/
+.sfdx/
+.localdevserver/
+node_modules/
+coverage/
+.nyc_output/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+Branch-Service-Request-Tracking/
