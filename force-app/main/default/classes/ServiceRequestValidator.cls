@@ -8,6 +8,17 @@ public class ServiceRequestValidator implements IServiceRequestValidator {
             return errors;
         }
 
+        Set<String> requestTypes = new Set<String>();
+
+        for (Service_Request__c request : requests) {
+            if (request != null && !String.isBlank(request.Request_Type__c)) {
+                requestTypes.add(request.Request_Type__c);
+            }
+        }
+
+        Map<String, Service_Request_Policy__mdt> policies =
+            ServiceRequestConfigService.getActivePolicies(requestTypes);
+
         for (Integer i = 0; i < requests.size(); i++) {
             Service_Request__c request = requests[i];
 
@@ -16,11 +27,17 @@ public class ServiceRequestValidator implements IServiceRequestValidator {
                 continue;
             }
 
-            if (ServiceRequestHelper.isHighPriority(request)
-                && !ServiceRequestHelper.hasDueDate(request)) {
+            Service_Request_Policy__mdt policy =
+                policies.get(request.Request_Type__c);
+
+            if (policy != null
+                && policy.Due_Date_Required__c == true
+                && request.Due_Date__c == null) {
+
                 errors.add(
                     'Service Request at index ' + i +
-                    ': Due Date is required for High Priority requests.'
+                    ': Due Date is required for request type ' +
+                    request.Request_Type__c + '.'
                 );
             }
         }

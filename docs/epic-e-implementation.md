@@ -1,0 +1,206 @@
+# Epic E – Apex Development and Configuration
+
+## 1. Overview
+
+Epic E implements the Apex application layer for the Branch Service Request Tracking system.
+
+The implementation follows object-oriented programming principles, separation of responsibilities, dependency injection, reusable configuration services, and unit testing.
+
+## 2. E.1 – Object-Oriented Design
+
+### Apex Components
+
+| Component | Responsibility |
+|---|---|
+| IServiceRequestValidator | Defines the validation contract |
+| ServiceRequestHelper | Provides reusable helper methods |
+| ServiceRequestValidator | Validates service requests |
+| ServiceRequestRepository | Retrieves service request records |
+| ServiceRequestService | Coordinates validation and repository operations |
+| ServiceRequestDesignTest | Tests object-oriented design and validation |
+
+### Design Principles
+
+- Abstraction through an interface.
+- Encapsulation of validation and repository responsibilities.
+- Dependency injection through the service constructor.
+- Reusable helper methods.
+- Separation of business logic and data access.
+
+### E.1 Testing
+
+The original design test suite contained seven test methods and passed successfully.
+
+The design test class was subsequently updated to use Custom Metadata policies as part of E.2.
+
+## 3. E.2 – Custom Metadata Types and Custom Settings
+
+### 3.1 Custom Metadata Type
+
+**Label:** Service Request Policy
+
+**API Name:** Service_Request_Policy__mdt
+
+Purpose: Store request-specific business policies that can be changed through Salesforce Setup without modifying Apex code.
+
+#### Fields
+
+| Field | Type | Purpose |
+|---|---|---|
+| Active__c | Checkbox | Enables or disables a policy |
+| Request_Type__c | Text (100) | Applicable request type |
+| Default_Priority__c | Text (20) | Configured default priority |
+| Due_Date_Required__c | Checkbox | Determines whether a due date is required |
+| Default_Due_Days__c | Number (3,0) | Configured due-date interval |
+| Escalation_Days__c | Number (3,0) | Configured escalation interval |
+
+#### Sample Policy Records
+
+| Request Type | Priority | Due Date Required | Due Days | Escalation Days |
+|---|---|---|---:|---:|
+| Cheque Book Request | Medium | No | 5 | 2 |
+| Account Update | Medium | No | 3 | 1 |
+| Transaction Complaint | High | Yes | 2 | 1 |
+| Debit/Credit Card Issue | High | Yes | 1 | 1 |
+| Other | Low | No | 5 | 3 |
+
+These values are initial configuration defaults.
+
+### 3.2 Hierarchy Custom Setting
+
+**Label:** Branch Service Settings
+
+**API Name:** Branch_Service_Settings__c
+
+Purpose: Store organization-level and hierarchy-specific application settings.
+
+#### Fields
+
+| Field | Type | Purpose |
+|---|---|---|
+| Enable_Automation__c | Checkbox | Controls automation configuration |
+| Enable_Escalation__c | Checkbox | Controls escalation configuration |
+| Enable_Email_Notifications__c | Checkbox | Controls email notification configuration |
+| Support_Email__c | Email | Stores the support email address |
+
+#### Organization-Level Configuration
+
+| Setting | Configured Value |
+|---|---|
+| Enable Automation | True |
+| Enable Escalation | True |
+| Enable Email Notifications | False |
+| Support Email | support@example.com |
+
+Note: support@example.com is a placeholder and should be replaced with the intended support address.
+
+### 3.3 Apex Configuration Service
+
+**Class:** ServiceRequestConfigService
+
+Responsibilities:
+
+- Retrieve an active policy for a request type.
+- Retrieve multiple policies using a bulk query.
+- Retrieve organization-level Hierarchy Custom Settings.
+- Provide helper methods for automation, escalation, and email notification configuration.
+- Retrieve the support email address.
+
+### 3.4 Policy-Driven Validation
+
+**Class:** ServiceRequestValidator
+
+The validator retrieves active Custom Metadata policies and checks whether the applicable request type requires a due date.
+
+The implementation collects request types before querying policies, avoiding a SOQL query for every individual record.
+
+The validation behavior is now driven by Custom Metadata rather than the original hardcoded High Priority condition.
+
+Important: The existing Salesforce High Priority validation rule remains a separate database-level rule. It has not been replaced by the Apex policy service.
+
+## 4. Deployment Details
+
+Salesforce CLI was used to deploy the metadata and Apex classes to the Developer Edition org.
+
+### Deployed Components
+
+- Service_Request_Policy__mdt
+- Six Custom Metadata fields
+- Five Custom Metadata records
+- Branch_Service_Settings__c
+- Four Custom Setting fields
+- ServiceRequestConfigService
+- ServiceRequestConfigServiceTest
+- Updated ServiceRequestValidator
+- Updated ServiceRequestDesignTest
+
+### Test Results
+
+| Test Suite | Tests | Result |
+|---|---:|---|
+| ServiceRequestConfigServiceTest | 6 | Passed |
+| ServiceRequestDesignTest | 8 | Passed |
+| Total | 14 | Passed |
+
+**Pass Rate: 100%**
+
+Test Run ID: 707g700001Ksn5K
+
+Configuration Service Deployment ID: 0Afg700000OSE5TCAX
+
+## 5. Architecture
+
+The configuration service provides a centralized interface between Apex business logic and Salesforce configuration.
+
+```text
+Service Request
+      |
+      v
+ServiceRequestService
+      |
+      v
+ServiceRequestValidator
+      |
+      v
+ServiceRequestConfigService
+      |
+      +-------------------------+
+      |                         |
+      v                         v
+Service Request Policy     Branch Service
+Custom Metadata             Hierarchy Setting
+      |                         |
+      v                         v
+Request Policies           Application Settings
+```
+
+## 6. Screenshots and Evidence
+
+Save screenshots in:
+
+`docs/screenshots/epic-e-apex/`
+
+Recommended screenshot names:
+
+| Filename | Evidence |
+|---|---|
+| E-01-Apex-Class-Architecture.png | Apex classes in VS Code |
+| E-02-Apex-Test-Results.png | Original E.1 test results |
+| E-03-Custom-Metadata-Type.png | Service Request Policy type |
+| E-04-Custom-Metadata-Records.png | Five policy records |
+| E-05-Hierarchy-Custom-Setting.png | Branch Service Settings definition |
+| E-06-Organization-Settings.png | Saved organization-level settings |
+| E-07-Configuration-Service.png | Configuration service source |
+| E-08-Integrated-Test-Results.png | 14 passing tests |
+
+Only add actual screenshots after capturing them from Salesforce or VS Code.
+
+## 7. Completion Summary
+
+Epic E.1 established the Apex object-oriented foundation.
+
+Epic E.2 introduced configurable business policies and organization-level settings, followed by an Apex configuration service and policy-driven validation.
+
+The implementation has been deployed and the latest E.2 test run passed all 14 tests.
+
+Further work in Epic E includes trigger and handler development, SOQL, asynchronous Apex, governor-limit handling, and UML documentation.

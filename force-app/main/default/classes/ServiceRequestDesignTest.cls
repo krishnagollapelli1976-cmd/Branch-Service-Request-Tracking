@@ -2,74 +2,82 @@
 private class ServiceRequestDesignTest {
 
     @IsTest
-    static void testHighPriorityWithoutDueDate() {
+    static void testTransactionComplaintRequiresDueDate() {
         Service_Request__c request = new Service_Request__c(
-            Priority__c = 'High'
+            Request_Type__c = 'Transaction Complaint',
+            Priority__c = 'Medium'
         );
 
-        ServiceRequestValidator validator =
-            new ServiceRequestValidator();
-
-        List<String> errors = validator.validate(
-            new List<Service_Request__c>{ request }
-        );
+        List<String> errors =
+            new ServiceRequestValidator().validate(
+                new List<Service_Request__c>{request}
+            );
 
         System.assertEquals(1, errors.size());
         System.assert(errors[0].contains('Due Date is required'));
     }
 
     @IsTest
-    static void testHighPriorityWithDueDate() {
+    static void testCardIssueRequiresDueDate() {
         Service_Request__c request = new Service_Request__c(
-            Priority__c = 'High',
-            Due_Date__c = Date.today().addDays(2)
+            Request_Type__c = 'Debit/Credit Card Issue',
+            Priority__c = 'Low'
         );
 
-        ServiceRequestValidator validator =
-            new ServiceRequestValidator();
+        List<String> errors =
+            new ServiceRequestValidator().validate(
+                new List<Service_Request__c>{request}
+            );
 
-        List<String> errors = validator.validate(
-            new List<Service_Request__c>{ request }
+        System.assertEquals(1, errors.size());
+    }
+
+    @IsTest
+    static void testOtherDoesNotRequireDueDate() {
+        Service_Request__c request = new Service_Request__c(
+            Request_Type__c = 'Other',
+            Priority__c = 'High'
         );
+
+        List<String> errors =
+            new ServiceRequestValidator().validate(
+                new List<Service_Request__c>{request}
+            );
 
         System.assertEquals(0, errors.size());
     }
 
     @IsTest
-    static void testMediumPriorityWithoutDueDate() {
+    static void testRequiredDueDateProvided() {
         Service_Request__c request = new Service_Request__c(
-            Priority__c = 'Medium'
+            Request_Type__c = 'Transaction Complaint',
+            Priority__c = 'High',
+            Due_Date__c = Date.today().addDays(2)
         );
 
-        ServiceRequestValidator validator =
-            new ServiceRequestValidator();
-
-        List<String> errors = validator.validate(
-            new List<Service_Request__c>{ request }
-        );
+        List<String> errors =
+            new ServiceRequestValidator().validate(
+                new List<Service_Request__c>{request}
+            );
 
         System.assertEquals(0, errors.size());
     }
 
     @IsTest
     static void testNullCollection() {
-        ServiceRequestValidator validator =
-            new ServiceRequestValidator();
-
-        List<String> errors = validator.validate(null);
+        List<String> errors =
+            new ServiceRequestValidator().validate(null);
 
         System.assertEquals(1, errors.size());
     }
 
     @IsTest
     static void testNullRecordInCollection() {
-        ServiceRequestValidator validator =
-            new ServiceRequestValidator();
-
         List<Service_Request__c> requests =
-            new List<Service_Request__c>{ null };
+            new List<Service_Request__c>{null};
 
-        List<String> errors = validator.validate(requests);
+        List<String> errors =
+            new ServiceRequestValidator().validate(requests);
 
         System.assertEquals(1, errors.size());
     }
@@ -82,40 +90,34 @@ private class ServiceRequestDesignTest {
         );
 
         System.assertEquals(
-            true,
-            ServiceRequestHelper.isHighPriority(request)
+            true, ServiceRequestHelper.isHighPriority(request)
         );
-
         System.assertEquals(
-            true,
-            ServiceRequestHelper.hasDueDate(request)
+            true, ServiceRequestHelper.hasDueDate(request)
         );
-
         System.assertEquals(
-            false,
-            ServiceRequestHelper.isHighPriority(null)
+            false, ServiceRequestHelper.isHighPriority(null)
         );
     }
 
     @IsTest
     static void testServiceWithDependencyInjection() {
-        ServiceRequestService service =
-            new ServiceRequestService(
-                new ServiceRequestValidator(),
-                new ServiceRequestRepository()
-            );
+        ServiceRequestService service = new ServiceRequestService(
+            new ServiceRequestValidator(),
+            new ServiceRequestRepository()
+        );
 
         List<String> errors = service.validateRequests(
             new List<Service_Request__c>{
-                new Service_Request__c(Priority__c = 'Medium')
+                new Service_Request__c(
+                    Request_Type__c = 'Other',
+                    Priority__c = 'Medium'
+                )
             }
         );
 
         System.assertEquals(0, errors.size());
-        System.assertEquals(
-            0,
-            service.getOpenRequests(null).size()
-        );
+        System.assertEquals(0, service.getOpenRequests(null).size());
         System.assertEquals(null, service.getRequest(null));
     }
 }
