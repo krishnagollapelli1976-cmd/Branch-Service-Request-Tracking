@@ -385,3 +385,45 @@ Save in docs/screenshots/epic-e-apex/
 - E-07-Relationship-Queries.png
 - E-08-Aggregate-Query-Results.png
 - E-09-SOQL-Test-Results.png
+
+## E.5 – Asynchronous Apex
+
+### Objective
+Implement asynchronous processing for Service Request escalation using Queueable Apex.
+
+### Components Implemented
+
+ServiceRequestEscalationService
+Contains the escalation business logic. It retrieves the requested Service Records, checks automation settings and active policy metadata, evaluates escalation thresholds, updates eligible requests to High priority, and creates Request Update history records.
+
+ServiceRequestEscalationQueueable
+Implements the Queueable interface and executes escalation processing asynchronously for explicitly supplied Service Request IDs.
+
+ServiceRequestEscalationQueueableTest
+Validates asynchronous escalation behavior, configuration controls, eligibility conditions, and bulk processing.
+
+### Business Rules
+Automation must be enabled in Branch Service Settings.
+Escalation must be enabled.
+Only requests with active escalation policies are considered.
+Requests without due dates are skipped.
+Resolved and Closed requests are skipped.
+Requests already having High priority are skipped.
+Eligible requests are escalated to High priority.
+An Escalation history record is created for each successfully escalated request.
+
+### Existing Automation
+The existing scheduled Flow, Overdue_Service_Request_Escalation, remains active and independently handles daily overdue escalation. Queueable Apex provides a separate asynchronous processing mechanism and is not itself scheduled.
+
+### Test Results
+Test Class: ServiceRequestEscalationQueueableTest
+Tests Executed: 7
+Tests Passed: 7
+Tests Failed: 0
+Pass Rate: 100%
+Test Run ID: 707g700001KvLA9
+
+### Deployment
+Deployment Status: Succeeded
+Deployment ID: 0Afg700000OQVC4CAP
+
