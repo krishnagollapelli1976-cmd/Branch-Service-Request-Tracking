@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>High_Priority_Requires_Due_Date</fullName>
+    <active>true</active>
+    <description>Ensures that every high-priority service request has a due date.</description>
+    <errorConditionFormula>AND(
+    NOT($Permission.Bypass_Service_Request_Validations),
+    ISPICKVAL(Priority__c, &quot;High&quot;),
+    ISBLANK(Due_Date__c)
+)</errorConditionFormula>
+    <errorMessage>Due Date is required for High Priority Service Requests.</errorMessage>
+</ValidationRule>

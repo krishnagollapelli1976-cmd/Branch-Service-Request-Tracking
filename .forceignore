@@ -4,3 +4,5 @@
 .localdevserver/
 node_modules/
 *.log
+**/jsconfig.json
+**/.eslintrc.json

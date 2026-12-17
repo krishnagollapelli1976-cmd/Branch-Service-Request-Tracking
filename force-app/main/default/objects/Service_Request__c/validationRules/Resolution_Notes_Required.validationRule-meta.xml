@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Resolution_Notes_Required</fullName>
+    <active>true</active>
+    <description>Ensures resolution notes are entered before closing a service request.</description>
+    <errorConditionFormula>AND(
+    NOT($Permission.Bypass_Service_Request_Validations),
+    ISPICKVAL(Status__c, &quot;Closed&quot;),
+    ISBLANK(Resolution_Notes__c)
+)</errorConditionFormula>
+    <errorMessage>Resolution Notes are required before closing a Service Request.</errorMessage>
+</ValidationRule>
