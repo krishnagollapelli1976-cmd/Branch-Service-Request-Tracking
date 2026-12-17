@@ -286,3 +286,102 @@ docs/screenshots/epic-e-apex/
 - E-03-Service-Request-Trigger.png
 - E-04-Trigger-Handler-Code.png
 - E-05-Trigger-Test-Results.png
+
+---
+
+# E.4 – SOQL Implementation
+
+## Objective
+Implement efficient and reusable SOQL queries through the ServiceRequestRepository class.
+
+## Implemented Methods
+
+### getOpenRequests(Id branchId)
+Retrieves open Service Requests for a particular branch.
+Excludes Resolved and Closed requests.
+Uses branch filtering and descending CreatedDate ordering.
+
+### getById(Id requestId)
+Retrieves one Service Request using its record ID.
+Uses LIMIT 1 and handles null IDs.
+
+### getByIds(Set<Id> requestIds)
+Retrieves multiple Service Requests using an ID collection.
+Uses the IN operator and handles null or empty collections.
+
+### getRequestsWithRelationships(Set<Id> requestIds)
+Implements relationship queries.
+
+Child-to-parent:
+- Branch__r.Name
+- Branch__r.Branch_Code__c
+- Customer__r.Name
+
+Parent-to-child:
+- Request_Update_History__r
+
+### getRequestCountsByStatus(Id branchId)
+Uses COUNT(Id) and GROUP BY Status__c to calculate request counts by status.
+
+### getRequestCountsByPriority(Id branchId)
+Uses COUNT(Id) and GROUP BY Priority__c to calculate request counts by priority.
+
+## SOQL Best Practices
+
+- Select only required fields.
+- Use bind variables.
+- Avoid SOQL queries inside loops.
+- Use collection-based queries for bulk processing.
+- Handle null and empty collections.
+- Use aggregate queries for reporting calculations.
+- Respect record-sharing behavior through inherited sharing.
+
+## Architecture
+
+ServiceRequestService
+        |
+        v
+ServiceRequestRepository
+        |
+        v
+SOQL Queries
+        |
+        +---- Service_Request__c
+        |
+        +---- Branch__c
+        |
+        +---- Contact
+        |
+        +---- Request_Update__c
+
+## Deployment
+
+Deployment Status: Successful
+Deployment ID: 0Afg700000OTGhtCAH
+API Version: 66.0
+
+## Test Results
+
+Test Class: ServiceRequestRepositoryTest
+Test Run ID: 707g700001KtUyC
+
+Tests Executed: 5
+Tests Passed: 5
+Tests Failed: 0
+Pass Rate: 100%
+
+Test coverage scenarios:
+1. Open request filtering.
+2. Single-record retrieval and null ID handling.
+3. Bulk retrieval and empty collection handling.
+4. Parent-child relationship queries.
+5. Aggregate queries grouped by status and priority.
+
+## Screenshots
+
+Save in docs/screenshots/epic-e-apex/
+
+- E-06-SOQL-Repository.png
+- E-07-Relationship-Queries.png
+- E-08-Aggregate-Query-Results.png
+- E-09-SOQL-Test-Results.png
