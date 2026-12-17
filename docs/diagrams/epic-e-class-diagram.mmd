@@ -1,0 +1,88 @@
+﻿classDiagram
+    class IServiceRequestValidator {
+        <<interface>>
+        +validateRequests(List~Service_Request__c~) List~String~
+    }
+
+    class ServiceRequestValidator {
+        +validateRequests(List~Service_Request__c~) List~String~
+    }
+
+    class ServiceRequestHelper {
+        +isOpen(Service_Request__c) Boolean
+        +isOverdue(Service_Request__c) Boolean
+    }
+
+    class ServiceRequestRepository {
+        +getOpenRequests(Id) List~Service_Request__c~
+        +getById(Id) Service_Request__c
+        +getByIds(Set~Id~) List~Service_Request__c~
+        +getRequestsWithRelationships(Set~Id~) List~Service_Request__c~
+        +getRequestCountsByStatus(Id) List~AggregateResult~
+        +getRequestCountsByPriority(Id) List~AggregateResult~
+    }
+
+    class ServiceRequestService {
+        +validateRequests(List~Service_Request__c~) List~String~
+    }
+
+    class ServiceRequestConfigService {
+        +getActivePolicy(String) Service_Request_Policy__mdt
+        +getActivePolicies(Set~String~) Map
+        +getSettings() Branch_Service_Settings__c
+        +isAutomationEnabled() Boolean
+        +isEscalationEnabled() Boolean
+    }
+
+    class ServiceRequestTrigger {
+        <<trigger>>
+    }
+
+    class ServiceRequestTriggerHandler {
+        +beforeInsert(List~Service_Request__c~) void
+        +beforeUpdate(List~Service_Request__c~) void
+    }
+
+    class ServiceRequestEscalationQueueable {
+        <<Queueable>>
+        -requestIds Set~Id~
+        +execute(QueueableContext) void
+    }
+
+    class ServiceRequestEscalationService {
+        +processRequests(Set~Id~) void
+    }
+
+    class ServiceRequestDesignTest {
+        <<test class>>
+    }
+
+    class ServiceRequestConfigServiceTest {
+        <<test class>>
+    }
+
+    class ServiceRequestTriggerHandlerTest {
+        <<test class>>
+    }
+
+    class ServiceRequestRepositoryTest {
+        <<test class>>
+    }
+
+    class ServiceRequestEscalationQueueableTest {
+        <<test class>>
+    }
+
+    IServiceRequestValidator <|.. ServiceRequestValidator
+    ServiceRequestService --> IServiceRequestValidator
+    ServiceRequestService --> ServiceRequestRepository
+    ServiceRequestValidator --> ServiceRequestConfigService
+    ServiceRequestTrigger --> ServiceRequestTriggerHandler
+    ServiceRequestTriggerHandler --> ServiceRequestService
+    ServiceRequestEscalationQueueable --> ServiceRequestEscalationService
+    ServiceRequestEscalationService --> ServiceRequestConfigService
+    ServiceRequestDesignTest ..> ServiceRequestService
+    ServiceRequestConfigServiceTest ..> ServiceRequestConfigService
+    ServiceRequestTriggerHandlerTest ..> ServiceRequestTriggerHandler
+    ServiceRequestRepositoryTest ..> ServiceRequestRepository
+    ServiceRequestEscalationQueueableTest ..> ServiceRequestEscalationQueueable

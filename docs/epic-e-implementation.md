@@ -427,3 +427,23 @@ Test Run ID: 707g700001KvLA9
 Deployment Status: Succeeded
 Deployment ID: 0Afg700000OQVC4CAP
 
+
+## E.7 – UML Class Diagram
+
+### Objective
+Represent the Apex architecture of the Branch Service Request Tracking application using a UML class diagram.
+
+### Diagram Location
+docs/diagrams/epic-e-class-diagram.mmd
+
+### Architecture Covered
+The diagram represents the Service Request validation interface and implementation, service and repository layers, configuration service, trigger and handler, asynchronous Queueable escalation service, and associated test classes.
+
+### Design Relationships
+The ServiceRequestValidator implements IServiceRequestValidator.
+ServiceRequestService uses the validator and repository.
+ServiceRequestTrigger delegates execution to ServiceRequestTriggerHandler.
+ServiceRequestTriggerHandler invokes ServiceRequestService.
+ServiceRequestEscalationQueueable invokes ServiceRequestEscalationService.
+ServiceRequestEscalationService uses ServiceRequestConfigService.
+
