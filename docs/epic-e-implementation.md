@@ -204,3 +204,85 @@ Epic E.2 introduced configurable business policies and organization-level settin
 The implementation has been deployed and the latest E.2 test run passed all 14 tests.
 
 Further work in Epic E includes trigger and handler development, SOQL, asynchronous Apex, governor-limit handling, and UML documentation.
+---
+
+# E.3 – Apex Trigger and Handler
+
+## Objective
+Implement a bulk-safe Apex trigger architecture for Service Request validation.
+
+## Components
+
+### ServiceRequestTrigger
+Object: Service_Request__c
+
+Events:
+- Before Insert
+- Before Update
+
+The trigger delegates execution to ServiceRequestTriggerHandler.
+
+### ServiceRequestTriggerHandler
+Responsibilities:
+- Handles before-insert processing.
+- Handles before-update processing.
+- Calls ServiceRequestService.
+- Reuses the existing ServiceRequestValidator.
+- Maps indexed validation errors to the corresponding records.
+- Uses addError() to prevent invalid records from being saved.
+
+### ServiceRequestTriggerHandlerTest
+Test scenarios:
+1. Reject Transaction Complaint without Due Date.
+2. Allow valid Other request.
+3. Reject invalid update.
+4. Process 200 valid records in a single bulk insert.
+5. Reject only the invalid record in a mixed batch.
+
+## Architecture
+
+ServiceRequestTrigger
+        |
+        v
+ServiceRequestTriggerHandler
+        |
+        v
+ServiceRequestService
+        |
+        v
+ServiceRequestValidator
+        |
+        v
+ServiceRequestConfigService
+        |
+        v
+Service Request Policy Custom Metadata
+
+## Deployment
+
+Deployment Status: Successful
+Deployment ID: 0Afg700000OTBThCAP
+API Version: 66.0
+
+## Test Results
+
+Test Class: ServiceRequestTriggerHandlerTest
+Test Run ID: 707g700001Kskgb
+
+Tests Executed: 5
+Tests Passed: 5
+Tests Failed: 0
+Pass Rate: 100%
+
+Bulk Test: 200 records successfully inserted.
+Mixed Batch Test: Only the invalid record was rejected.
+
+## Screenshots
+
+Save the following screenshots in:
+
+docs/screenshots/epic-e-apex/
+
+- E-03-Service-Request-Trigger.png
+- E-04-Trigger-Handler-Code.png
+- E-05-Trigger-Test-Results.png
