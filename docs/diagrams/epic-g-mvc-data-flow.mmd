@@ -1,0 +1,17 @@
+    explorer .\docs\screenshots\epic-g-lwcflowchart TD
+    A[User selects Branch] --> B[serviceRequestDashboard LWC]
+    B -->|Wire Apex Method| C[ServiceRequestDashboardController]
+    C --> D[ServiceRequestRepository]
+    D --> E[(Salesforce Database)]
+
+    E -->|Service Request Records| D
+    D --> C
+    C -->|Dashboard Data Wrapper| B
+
+    B --> F[Summary Cards]
+    B --> G[Status Summary]
+    B --> H[Priority Summary]
+    B --> I[Service Request Table]
+
+    J[Refresh Button] --> K[refreshApex]
+    K --> C

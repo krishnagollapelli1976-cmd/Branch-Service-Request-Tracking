@@ -6,3 +6,5 @@ node_modules/
 *.log
 **/jsconfig.json
 **/.eslintrc.json
+# Exclude local LWC Jest tests
+**/__tests__/

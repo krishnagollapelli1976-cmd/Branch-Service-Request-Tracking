@@ -1,0 +1,182 @@
+<template>
+    <lightning-card title="Service Request Dashboard" icon-name="standard:case">
+
+        <div class="dashboard-container">
+
+            <div class="dashboard-header">
+                <div>
+                    <h1 class="dashboard-title">Branch Service Overview</h1>
+                    <p class="dashboard-subtitle">Monitor and manage service requests</p>
+                </div>
+
+                <div class="dashboard-actions">
+                    <lightning-record-picker
+                        label="Select Branch"
+                        placeholder="Search branches..."
+                        object-api-name="Branch__c"
+                        onchange={handleBranchChange}>
+                    </lightning-record-picker>
+
+                    <lightning-button
+                        label="Refresh"
+                        icon-name="utility:refresh"
+                        variant="brand"
+                        onclick={handleRefresh}>
+                    </lightning-button>
+                </div>
+            </div>
+
+            <template if:true={isLoading}>
+                <div class="loading-state">
+                    <lightning-spinner
+                        alternative-text="Loading service requests"
+                        size="medium">
+                    </lightning-spinner>
+                    <p>Loading service requests...</p>
+                </div>
+            </template>
+
+            <template if:true={hasError}>
+                <div class="error-state">
+                    <lightning-icon
+                        icon-name="utility:error"
+                        alternative-text="Error"
+                        size="large">
+                    </lightning-icon>
+                    <h2>Unable to Load Requests</h2>
+                    <p>{errorMessage}</p>
+
+                    <lightning-button
+                        label="Retry"
+                        variant="brand"
+                        onclick={handleRetry}>
+                    </lightning-button>
+                </div>
+            </template>
+
+            <template if:false={isLoading}>
+                <template if:false={hasError}>
+
+                    <template if:true={branchId}>
+
+                        <div class="summary-grid">
+
+                            <div class="summary-card total-card">
+                                <div class="card-icon">
+                                    <lightning-icon icon-name="standard:orders" size="medium"></lightning-icon>
+                                </div>
+                                <div>
+                                    <p class="card-label">Total Requests</p>
+                                    <h2 class="card-value">{totalRequests}</h2>
+                                </div>
+                            </div>
+
+                            <div class="summary-card open-card">
+                                <div class="card-icon">
+                                    <lightning-icon icon-name="standard:work_order" size="medium"></lightning-icon>
+                                </div>
+                                <div>
+                                    <p class="card-label">Open Requests</p>
+                                    <h2 class="card-value">{openRequests}</h2>
+                                </div>
+                            </div>
+
+                            <div class="summary-card high-card">
+                                <div class="card-icon">
+                                    <lightning-icon icon-name="utility:priority" size="medium"></lightning-icon>
+                                </div>
+                                <div>
+                                    <p class="card-label">High Priority</p>
+                                    <h2 class="card-value">{highPriorityRequests}</h2>
+                                </div>
+                            </div>
+
+                            <div class="summary-card medium-card">
+                                <div class="card-icon">
+                                    <lightning-icon icon-name="utility:warning" size="medium"></lightning-icon>
+                                </div>
+                                <div>
+                                    <p class="card-label">Medium Priority</p>
+                                    <h2 class="card-value">{mediumPriorityRequests}</h2>
+                                </div>
+                            </div>
+
+                            <div class="summary-card low-card">
+                                <div class="card-icon">
+                                    <lightning-icon icon-name="utility:check" size="medium"></lightning-icon>
+                                </div>
+                                <div>
+                                    <p class="card-label">Low Priority</p>
+                                    <h2 class="card-value">{lowPriorityRequests}</h2>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <section class="dashboard-section">
+                            <h2 class="section-title">Request Status Summary</h2>
+
+                            <template if:true={hasStatusCounts}>
+                                <div class="summary-list">
+                                    <template for:each={statusCounts} for:item="item">
+                                        <div key={item.label} class="summary-list-item">
+                                            <span>{item.label}</span>
+                                            <strong>{item.count}</strong>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                        </section>
+
+                        <section class="dashboard-section">
+                            <h2 class="section-title">Priority Summary</h2>
+
+                            <template if:true={hasPriorityCounts}>
+                                <div class="summary-list">
+                                    <template for:each={priorityCounts} for:item="item">
+                                        <div key={item.label} class="summary-list-item">
+                                            <span>{item.label}</span>
+                                            <strong>{item.count}</strong>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                        </section>
+
+                        <section class="dashboard-section">
+                            <h2 class="section-title">Service Request Records</h2>
+
+                            <template if:true={showEmptyState}>
+                                <div class="empty-state">
+                                    <lightning-icon icon-name="utility:info" size="large"></lightning-icon>
+                                    <h3>No Service Requests Found</h3>
+                                    <p>There are currently no service requests available for this branch.</p>
+                                </div>
+                            </template>
+
+                            <template if:true={hasRequests}>
+                                <lightning-datatable
+                                    key-field="Id"
+                                    data={requests}
+                                    columns={columns}
+                                    hide-checkbox-column>
+                                </lightning-datatable>
+                            </template>
+                        </section>
+
+                    </template>
+
+                    <template if:false={branchId}>
+                        <div class="empty-state">
+                            <lightning-icon icon-name="utility:info" size="large"></lightning-icon>
+                            <h3>Select a Branch</h3>
+                            <p>Select a branch to view its service request dashboard.</p>
+                        </div>
+                    </template>
+
+                </template>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
     <label>Account Update</label>
     <protected>false</protected>
     <values>
@@ -9,8 +7,8 @@
         <value xsi:type="xsd:boolean">true</value>
     </values>
     <values>
-        <field>Request_Type__c</field>
-        <value xsi:type="xsd:string">Account Update</value>
+        <field>Default_Due_Days__c</field>
+        <value xsi:type="xsd:double">3.0</value>
     </values>
     <values>
         <field>Default_Priority__c</field>
@@ -21,11 +19,11 @@
         <value xsi:type="xsd:boolean">false</value>
     </values>
     <values>
-        <field>Default_Due_Days__c</field>
-        <value xsi:type="xsd:double">3</value>
+        <field>Escalation_Days__c</field>
+        <value xsi:type="xsd:double">1.0</value>
     </values>
     <values>
-        <field>Escalation_Days__c</field>
-        <value xsi:type="xsd:double">1</value>
+        <field>Request_Type__c</field>
+        <value xsi:type="xsd:string">Account Update</value>
     </values>
 </CustomMetadata>
